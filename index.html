@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RevPrompt AI - Generate Prompting Reverse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+        }
+        .vibrant-bg {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 226, 232, 0.8) 0%, rgba(226, 244, 255, 0.8) 50%, rgba(242, 230, 255, 0.8) 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.12);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #ec4899, #8b5cf6, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%);
+            background-size: 200% 200%;
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .loading-pulse {
+            animation: pulse-soft 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="vibrant-bg text-slate-800 antialiased selection:bg-fuchsia-200 selection:text-fuchsia-900">
+
+    <!-- Navbar -->
+    <nav class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-purple-500/30">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <span class="block text-base sm:text-lg font-extrabold gradient-text leading-tight">Kang Mei Mendrofa</span>
+                <span class="block text-[10px] sm:text-xs font-semibold text-slate-500">RevPrompt AI</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="openSettingsBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-700 shadow-sm transition-all" title="Pengaturan API Key">
+                <i data-lucide="key" class="w-4 h-4 text-pink-500"></i>
+                <span class="hidden sm:inline">API Key</span>
+            </button>
+            <button id="toggleHistoryBtn" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 text-sm font-semibold text-slate-700 shadow-sm transition-all">
+                <i data-lucide="history" class="w-4 h-4 text-purple-600"></i>
+                <span class="hidden sm:inline">Riwayat</span>
+                <span id="historyCount" class="px-2 py-0.5 text-xs bg-purple-100 text-purple-700 rounded-full">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16 pt-4">
+        
+        <!-- Hero Header -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-purple-100 shadow-sm text-xs font-bold text-purple-600 mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Didukung Teknologi AI Vision & NLP
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-4">
+                Ubah <span class="gradient-text">Gambar & Konsep</span> Menjadi Prompt Sempurna
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Dapatkan kembali struktur prompt profesional dari karya visual atau tulisan Anda untuk digunakan di Midjourney, ChatGPT, Claude, atau Stable Diffusion.
+            </p>
+        </div>
+
+        <!-- Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Panel: Input -->
+            <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-7">
+                <!-- Mode Switcher Tabs -->
+                <div class="flex p-1.5 bg-slate-100/90 rounded-2xl mb-6">
+                    <button id="tabImage" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all tab-active">
+                        <i data-lucide="image" class="w-4 h-4"></i>
+                        Dari Gambar
+                    </button>
+                    <button id="tabText" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        Dari Teks / Hasil
+                    </button>
+                </div>
+
+                <!-- Image Input Section -->
+                <div id="imageInputSection" class="space-y-4">
+                    <div id="dropZone" class="relative border-2 border-dashed border-purple-200 hover:border-purple-400 bg-purple-50/40 hover:bg-purple-50/80 rounded-2xl p-6 text-center transition-all cursor-pointer group">
+                        <input type="file" id="imageFileInput" accept="image/*" class="hidden">
+                        
+                        <div id="uploadPlaceholder" class="space-y-3 py-4">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center text-purple-600 group-hover:scale-110 transition-transform">
+                                <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-700">Klik untuk unggah atau seret gambar ke sini</p>
+                                <p class="text-xs text-slate-500 mt-1">Mendukung JPG, PNG, WebP (Maks. 5MB)</p>
+                            </div>
+                        </div>
+
+                        <div id="imagePreviewContainer" class="hidden relative">
+                            <img id="imagePreview" src="" alt="Preview" class="max-h-64 mx-auto rounded-xl shadow-md object-contain">
+                            <button id="removeImageBtn" type="button" class="absolute -top-2 -right-2 p-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-full shadow-lg transition-transform hover:scale-110">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Input Section -->
+                <div id="textInputSection" class="hidden space-y-3">
+                    <label for="sourceTextInput" class="block text-sm font-bold text-slate-700">Tempelkan Teks / Artikel / Ide Output:</label>
+                    <textarea id="sourceTextInput" rows="7" placeholder="Contoh: Sebuah email penawaran produk SaaS yang ramah, singkat, dan memiliki ajakan bertindak (CTA) untuk mencoba gratis selama 14 hari..." class="w-full rounded-2xl border border-slate-200 bg-white/90 p-4 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all resize-none"></textarea>
+                </div>
+
+                <!-- Configuration Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-100">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Target Platform AI</label>
+                        <select id="targetPlatform" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                            <optgroup label="AI Gambar & Desain">
+                                <option value="Midjourney / Flux">Midjourney / Flux (Visual)</option>
+                                <option value="Stable Diffusion / SDXL">Stable Diffusion / SDXL</option>
+                                <option value="DALL-E 3 / Imagen">DALL-E 3 / Imagen</option>
+                                <option value="Leonardo AI">Leonardo AI</option>
+                                <option value="Ideogram AI">Ideogram AI (Tipografi)</option>
+                            </optgroup>
+                            <optgroup label="AI Video & Audio">
+                                <option value="Sora / Veo / Kling AI">Sora / Veo / Kling AI (Video)</option>
+                                <option value="Runway Gen-3 / Pika">Runway Gen-3 / Pika</option>
+                                <option value="Suno AI / Udio">Suno AI / Udio (Musik)</option>
+                            </optgroup>
+                            <optgroup label="AI Teks & Coding">
+                                <option value="ChatGPT / Claude / Gemini">ChatGPT / Claude / Gemini</option>
+                                <option value="Cursor / GitHub Copilot">Cursor / GitHub Copilot (Code)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Bahasa Prompt</label>
+                        <select id="promptLanguage" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                            <option value="Inggris (Direkomendasikan untuk AI Gambar)">Bahasa Inggris</option>
+                            <option value="Indonesia">Bahasa Indonesia</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Gaya Detail</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="detailLevel" value="Ringkas & Padat" class="peer sr-only">
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 peer-checked:bg-pink-500 peer-checked:text-white peer-checked:border-pink-500 transition-all inline-block">Ringkas</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="detailLevel" value="Sangat Detail & Profesional" class="peer sr-only" checked>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-600 transition-all inline-block">Detail & Pro</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="detailLevel" value="Kreatif & Eksperimental" class="peer sr-only">
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-600 peer-checked:bg-blue-500 peer-checked:text-white peer-checked:border-blue-500 transition-all inline-block">Kreatif</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button id="generateBtn" class="w-full mt-6 py-3.5 px-6 rounded-2xl gradient-btn text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+                    <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    <span>Generate Reverse Prompt</span>
+                </button>
+            </div>
+
+            <!-- Right Panel: Output -->
+            <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-7 flex flex-col min-h-[460px]">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white">
+                            <i data-lucide="terminal" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Hasil Reverse Prompt</h3>
+                    </div>
+                    <button id="copyBtn" disabled class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold transition-all disabled:cursor-not-allowed">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Salin</span>
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center p-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-cyan-100 via-purple-100 to-pink-100 flex items-center justify-center text-purple-400 mb-4">
+                        <i data-lucide="sparkles" class="w-8 h-8"></i>
+                    </div>
+                    <p class="text-sm font-bold text-slate-700">Belum ada prompt yang dihasilkan</p>
+                    <p class="text-xs text-slate-500 max-w-xs mt-1">Unggah gambar atau masukkan teks di panel sebelah kiri, lalu klik tombol Generate.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 rounded-2xl bg-purple-50/50">
+                    <div class="relative w-16 h-16 mb-4">
+                        <div class="absolute inset-0 rounded-full border-4 border-purple-200"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-t-pink-500 border-r-purple-500 border-b-cyan-500 border-l-transparent animate-spin"></div>
+                    </div>
+                    <p class="text-sm font-bold text-purple-700 loading-pulse">Menganalisis struktur & detail...</p>
+                    <p class="text-xs text-slate-500 mt-1">Menyusun prompt terbaik untuk Anda</p>
+                </div>
+
+                <!-- Result Container -->
+                <div id="resultContainer" class="hidden flex-1 flex flex-col space-y-4">
+                    <div class="relative flex-1">
+                        <textarea id="outputPrompt" readonly class="w-full h-56 sm:h-64 rounded-2xl border border-purple-100 bg-white/95 p-4 text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-purple-300 resize-none font-mono"></textarea>
+                    </div>
+                    
+                    <!-- Breakdown / Tips Box -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-50 via-purple-50 to-cyan-50 border border-purple-100/80">
+                        <div class="flex items-center gap-2 text-xs font-bold text-purple-700 mb-1.5">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                            <span>Tips & Parameter Tambahan</span>
+                        </div>
+                        <p id="outputTips" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-8 text-center">
+        <p class="text-xs sm:text-sm font-semibold text-slate-500">
+            Created : <span class="gradient-text font-bold">Mei Mendrofa</span>
+        </p>
+    </footer>
+
+    <!-- History Sidebar / Modal -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 flex justify-end">
+        <div id="historyOverlay" class="absolute inset-0 bg-slate-900/20 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-md bg-white h-full shadow-2xl p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-purple-600"></i>
+                    <h3 class="text-lg font-extrabold text-slate-900">Riwayat Prompt</h3>
+                </div>
+                <button id="closeHistoryBtn" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto py-4 space-y-3">
+                <p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat tersimpan.</p>
+            </div>
+            <button id="clearHistoryBtn" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                Hapus Semua Riwayat
+            </button>
+        </div>
+    </div>
+
+    <!-- API Key Settings Modal (Untuk Penggunaan di GitHub Pages) -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div id="settingsOverlay" class="absolute inset-0 bg-slate-900/30 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="key" class="w-5 h-5 text-pink-500"></i>
+                    <h3 class="text-lg font-extrabold text-slate-900">Pengaturan Gemini API Key</h3>
+                </div>
+                <button id="closeSettingsBtn" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Agar aplikasi berjalan di <strong>GitHub Pages</strong> atau secara lokal, masukkan Gemini API Key Anda. Key ini disimpan secara aman hanya di browser Anda (<code>localStorage</code>) dan tidak pernah dikirim ke server pihak ketiga.
+            </p>
+            <div>
+                <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="clearApiKeyBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors">Hapus</button>
+                <button id="saveApiKeyBtn" class="px-5 py-2 rounded-xl gradient-btn text-white text-xs font-bold shadow-md">Simpan Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl">
+            <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Berhasil!</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // State Management
+        let currentMode = 'image'; // 'image' | 'text'
+        let uploadedBase64 = null;
+        let uploadedMimeType = null;
+        let promptHistory = JSON.parse(localStorage.getItem('revPromptHistory') || '[]');
+
+        // DOM Elements
+        const tabImage = document.getElementById('tabImage');
+        const tabText = document.getElementById('tabText');
+        const imageInputSection = document.getElementById('imageInputSection');
+        const textInputSection = document.getElementById('textInputSection');
+        const dropZone = document.getElementById('dropZone');
+        const imageFileInput = document.getElementById('imageFileInput');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const removeImageBtn = document.getElementById('removeImageBtn');
+        const sourceTextInput = document.getElementById('sourceTextInput');
+        const targetPlatform = document.getElementById('targetPlatform');
+        const promptLanguage = document.getElementById('promptLanguage');
+        const generateBtn = document.getElementById('generateBtn');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+        const resultContainer = document.getElementById('resultContainer');
+        const outputPrompt = document.getElementById('outputPrompt');
+        const outputTips = document.getElementById('outputTips');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // History DOM
+        const toggleHistoryBtn = document.getElementById('toggleHistoryBtn');
+        const historyModal = document.getElementById('historyModal');
+        const historyOverlay = document.getElementById('historyOverlay');
+        const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+        const historyList = document.getElementById('historyList');
+        const historyCount = document.getElementById('historyCount');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+        // Settings DOM (API Key)
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+        const clearApiKeyBtn = document.getElementById('clearApiKeyBtn');
+
+        // Show Custom Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+            toastMessage.textContent = message;
+            toastIcon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+            toastIcon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Switch Tabs
+        function switchTab(mode) {
+            currentMode = mode;
+            if (mode === 'image') {
+                tabImage.classList.add('tab-active');
+                tabImage.classList.remove('text-slate-600');
+                tabText.classList.remove('tab-active');
+                tabText.classList.add('text-slate-600');
+                imageInputSection.classList.remove('hidden');
+                textInputSection.classList.add('hidden');
+            } else {
+                tabText.classList.add('tab-active');
+                tabText.classList.remove('text-slate-600');
+                tabImage.classList.remove('tab-active');
+                tabImage.classList.add('text-slate-600');
+                textInputSection.classList.remove('hidden');
+                imageInputSection.classList.add('hidden');
+            }
+        }
+
+        tabImage.addEventListener('click', () => switchTab('image'));
+        tabText.addEventListener('click', () => switchTab('text'));
+
+        // Handle Image Upload
+        dropZone.addEventListener('click', (e) => {
+            if (e.target !== removeImageBtn && !removeImageBtn.contains(e.target)) {
+                imageFileInput.click();
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-purple-500', 'bg-purple-100/50');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-purple-500', 'bg-purple-100/50');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-purple-500', 'bg-purple-100/50');
+            if (e.dataTransfer.files.length) {
+                processImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        imageFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                processImageFile(e.target.files[0]);
+            }
+        });
+
+        function processImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Harap pilih file gambar yang valid.', true);
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran gambar maksimal 5MB.', true);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                imagePreview.src = dataUrl;
+                uploadedMimeType = file.type;
+                uploadedBase64 = dataUrl.split(',')[1];
+                uploadPlaceholder.classList.add('hidden');
+                imagePreviewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        removeImageBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            uploadedBase64 = null;
+            uploadedMimeType = null;
+            imageFileInput.value = '';
+            imagePreview.src = '';
+            uploadPlaceholder.classList.remove('hidden');
+            imagePreviewContainer.classList.add('hidden');
+        });
+
+        // Generate Reverse Prompt via Gemini API
+        async function generateReversePrompt() {
+            const detailLevel = document.querySelector('input[name="detailLevel"]:checked').value;
+            const platform = targetPlatform.value;
+            const language = promptLanguage.value;
+
+            if (currentMode === 'image' && !uploadedBase64) {
+                showToast('Silakan unggah gambar terlebih dahulu!', true);
+                return;
+            }
+            if (currentMode === 'text' && !sourceTextInput.value.trim()) {
+                showToast('Silakan masukkan teks atau konsep terlebih dahulu!', true);
+                return;
+            }
+
+            // UI Loading State
+            emptyState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            generateBtn.disabled = true;
+            generateBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+            const systemPrompt = `Anda adalah seorang ahli Prompt Engineer profesional tingkat dunia. Tugas Anda adalah melakukan "Reverse Prompting" — yaitu menganalisis input (berupa gambar atau teks output) dan menghasilkan kembali prompt AI yang paling akurat, terstruktur, dan optimal untuk mereplikasi gaya, struktur, komposisi, pencahayaan, atau nada tersebut.
+
+Format respons Anda HARUS dalam JSON murni dengan struktur:
+{
+  "prompt": "Prompt lengkap yang siap disalin dan digunakan di target platform.",
+  "tips": "Tips singkat, saran parameter (misal --ar 16:9, --v 6.1 atau peran persona), dan alasan mengapa prompt ini efektif dalam bahasa Indonesia."
+}`;
+
+            let userParts = [];
+            if (currentMode === 'image') {
+                userParts = [
+                    { text: `Analisis gambar ini secara mendalam dan buatkan Reverse Prompt untuk platform "${platform}". Gunakan bahasa "${language}" untuk bagian prompt. Gaya detail: "${detailLevel}".` },
+                    { inlineData: { mimeType: uploadedMimeType, data: uploadedBase64 } }
+                ];
+            } else {
+                userParts = [
+                    { text: `Lakukan Reverse Prompting dari teks/output berikut ini:\n\n"""${sourceTextInput.value.trim()}"""\n\nBuatkan prompt yang mampu menghasilkan teks serupa untuk platform "${platform}". Gunakan bahasa "${language}" untuk bagian prompt. Gaya detail: "${detailLevel}".` }
+                ];
+            }
+
+            const apiKey = localStorage.getItem('geminiApiKey') || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ role: "user", parts: userParts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            prompt: { type: "STRING" },
+                            tips: { type: "STRING" }
+                        },
+                        required: ["prompt", "tips"]
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Gagal menghubungi server AI');
+
+                const result = await response.json();
+                const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!textResponse) throw new Error('Format respons tidak valid');
+
+                const parsed = JSON.parse(textResponse);
+                
+                // Display Result
+                outputPrompt.value = parsed.prompt;
+                outputTips.textContent = parsed.tips;
+                
+                loadingState.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+
+                // Enable Copy Button
+                copyBtn.disabled = false;
+                copyBtn.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-bold transition-all cursor-pointer';
+
+                // Save to History
+                saveHistory({
+                    id: Date.now(),
+                    mode: currentMode,
+                    platform: platform,
+                    prompt: parsed.prompt,
+                    tips: parsed.tips,
+                    date: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                });
+
+                showToast('Reverse prompt berhasil dibuat!');
+            } catch (error) {
+                console.error(error);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                showToast('Terjadi kesalahan saat memproses. Coba lagi.', true);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        }
+
+        generateBtn.addEventListener('click', generateReversePrompt);
+
+        // Copy to Clipboard (using execCommand fallback for iFrame safety)
+        copyBtn.addEventListener('click', () => {
+            if (!outputPrompt.value) return;
+            outputPrompt.select();
+            outputPrompt.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Prompt berhasil disalin ke clipboard!');
+            } catch (err) {
+                showToast('Gagal menyalin prompt.', true);
+            }
+        });
+
+        // History Functions
+        function updateHistoryUI() {
+            historyCount.textContent = promptHistory.length;
+            if (promptHistory.length === 0) {
+                historyList.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat tersimpan.</p>';
+                return;
+            }
+            historyList.innerHTML = promptHistory.map(item => `
+                <div class="p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-purple-50/50 transition-colors cursor-pointer" onclick="loadHistoryItem(${item.id})">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${item.mode === 'image' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}">
+                            ${item.mode === 'image' ? 'Gambar' : 'Teks'} • ${item.platform}
+                        </span>
+                        <span class="text-[10px] text-slate-400 font-medium">${item.date}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 line-clamp-2 font-medium">${item.prompt}</p>
+                </div>
+            `).join('');
+        }
+
+        function saveHistory(item) {
+            promptHistory.unshift(item);
+            if (promptHistory.length > 20) promptHistory.pop();
+            localStorage.setItem('revPromptHistory', JSON.stringify(promptHistory));
+            updateHistoryUI();
+        }
+
+        window.loadHistoryItem = function(id) {
+            const item = promptHistory.find(x => x.id === id);
+            if (!item) return;
+            outputPrompt.value = item.prompt;
+            outputTips.textContent = item.tips;
+            emptyState.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            copyBtn.disabled = false;
+            copyBtn.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-bold transition-all cursor-pointer';
+            historyModal.classList.add('hidden');
+            showToast('Prompt dari riwayat dimuat.');
+        };
+
+        toggleHistoryBtn.addEventListener('click', () => historyModal.classList.remove('hidden'));
+        closeHistoryBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+        historyOverlay.addEventListener('click', () => historyModal.classList.add('hidden'));
+        clearHistoryBtn.addEventListener('click', () => {
+            promptHistory = [];
+            localStorage.removeItem('revPromptHistory');
+            updateHistoryUI();
+            showToast('Semua riwayat dihapus.');
+        });
+
+        // Settings Modal Logic
+        openSettingsBtn.addEventListener('click', () => {
+            apiKeyInput.value = localStorage.getItem('geminiApiKey') || '';
+            settingsModal.classList.remove('hidden');
+        });
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+        settingsOverlay.addEventListener('click', () => settingsModal.classList.add('hidden'));
+        saveApiKeyBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (!key) {
+                showToast('API Key tidak boleh kosong.', true);
+                return;
+            }
+            localStorage.setItem('geminiApiKey', key);
+            settingsModal.classList.add('hidden');
+            showToast('API Key berhasil disimpan di browser!');
+        });
+        clearApiKeyBtn.addEventListener('click', () => {
+            localStorage.removeItem('geminiApiKey');
+            apiKeyInput.value = '';
+            showToast('API Key dihapus.');
+        });
+
+        // Init History
+        updateHistoryUI();
+    </script>
+</body>
+</html>
